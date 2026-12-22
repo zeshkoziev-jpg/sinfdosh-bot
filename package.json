@@ -1,0 +1,17 @@
+{
+  "name": "sinfdosh-bot",
+  "version": "1.0.0",
+  "description": "SinfdoshBot - dars jadvali, so'rovnoma va viktorina boti",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "init-db": "node scripts/initDb.js",
+    "generate-questions": "node scripts/generateQuestions.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.3.1",
+    "node-cron": "^3.0.3",
+    "pg": "^8.11.3",
+    "telegraf": "^4.16.3"
+  }
+}
