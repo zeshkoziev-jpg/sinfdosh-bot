@@ -1,5 +1,8 @@
-// SinfdoshBot - asosiy kirish nuqtasi
+const dns = require('dns');
+dns.setDefaultResultOrder('ipv4first');
+
 require('dotenv').config();
+const http = require('http');
 const { Telegraf } = require('telegraf');
 const config = require('./src/config');
 
@@ -12,9 +15,17 @@ if (!config.DATABASE_URL) {
   process.exit(1);
 }
 
+// Render uchun HTTP port serveri
+const PORT = process.env.PORT || 3000;
+http.createServer((req, res) => {
+  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+  res.end('SinfdoshBot ishlayapti');
+}).listen(PORT, '0.0.0.0', () => {
+  console.log(`✅ HTTP server ${PORT}-portda ishlamoqda`);
+});
+
 const bot = new Telegraf(config.BOT_TOKEN);
 
-// Xatoliklarni ushlash (bot qulamasin)
 bot.catch((err, ctx) => {
   console.error(`❌ Bot xatolik [${ctx?.updateType || 'unknown'}]:`, err.message);
 });
@@ -34,7 +45,7 @@ require('./src/cron/scheduleReminders')(bot);
 require('./src/cron/ratingCron')(bot);
 require('./src/cron/titleCleanup')();
 
-// Ishga tushirish
+// Botni ishga tushirish (polling)
 (async () => {
   try {
     await bot.launch();
@@ -45,7 +56,5 @@ require('./src/cron/titleCleanup')();
   }
 })();
 
-// To'xtatish
 process.once('SIGINT', () => bot.stop('SIGINT'));
 process.once('SIGTERM', () => bot.stop('SIGTERM'));
-//asdfghjkl
