@@ -2,10 +2,12 @@ require('dotenv').config();
 const { Telegraf } = require('telegraf');
 const config = require('../src/config');
 
-const bot = new Telegraf(config.BOT_TOKEN);
+const bot = new Telegraf(config.BOT_TOKEN, {
+  telegram: { webhookReply: false },
+});
 
 bot.catch((err, ctx) => {
-  console.error('Bot xatolik:', err.message);
+  console.error('Bot xatolik:', err);
 });
 
 // Handlerlarni ulash
@@ -19,19 +21,23 @@ require('../src/handlers/groupCheck')(bot);
 require('../src/handlers/moderationHandler')(bot);
 
 module.exports = async (req, res) => {
-  try {
-    if (req.method === 'POST') {
-      await bot.handleUpdate(req.body, res);
-      if (!res.writableEnded) {
-        res.status(200).send('OK');
+  if (req.method === 'GET') {
+    return res.status(200).send('SinfdoshBot webhook ishlayapti');
+  }
+
+  if (req.method === 'POST') {
+    try {
+      let update = req.body;
+      if (typeof update === 'string') {
+        update = JSON.parse(update);
       }
-    } else {
-      res.status(200).send('SinfdoshBot webhook ishlayapti');
-    }
-  } catch (err) {
-    console.error('Webhook xatolik:', err);
-    if (!res.writableEnded) {
-      res.status(500).send('Error');
+      await bot.handleUpdate(update);
+      return res.status(200).send('OK');
+    } catch (err) {
+      console.error('Webhook xatolik:', err);
+      return res.status(500).send('Error: ' + err.message);
     }
   }
+
+  return res.status(405).send('Method Not Allowed');
 };
