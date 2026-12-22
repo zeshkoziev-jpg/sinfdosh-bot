@@ -48,3 +48,4 @@ require('./src/cron/titleCleanup')();
 // To'xtatish
 process.once('SIGINT', () => bot.stop('SIGINT'));
 process.once('SIGTERM', () => bot.stop('SIGTERM'));
+//salom
